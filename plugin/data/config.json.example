@@ -1,0 +1,8 @@
+{
+  "_comment": "Copy to data/config.json on first install if not using UISP's plugin config form. Normally UISP writes data/config.json automatically from the values entered in the plugin Settings page after install — this file is just a template/reference for what shape that file takes. DO NOT commit a real config.json with secrets.",
+
+  "wrapper_base_url": "https://acs.bradfordbroadband.com:8443",
+  "wrapper_shared_secret": "REPLACE_WITH_SECRET_FROM_/opt/genieacs/wrapper-secret",
+  "genieacs_ui_base_url": "https://acs.bradfordbroadband.com/",
+  "custom_attribute_key": "mikrotik_serial"
+}

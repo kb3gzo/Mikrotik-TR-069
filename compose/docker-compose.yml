@@ -1,0 +1,74 @@
+# Active production Docker Compose stack for Bradford Broadband GenieACS.
+# Deployed at /opt/genieacs/docker-compose.yml on the ACS server.
+#
+# Single-container GenieACS image (cwmp + ui + nbi + fs run inside one container).
+# Nginx terminates HTTP on the host and proxies to genieacs:3000 (UI) and genieacs:7547 (CWMP).
+# .env file (sibling) supplies MONGO_ROOT_USER, MONGO_ROOT_PASSWORD, GENIEACS_UI_JWT_SECRET.
+
+services:
+  mongo:
+    image: mongo:7
+    container_name: genieacs-mongo
+    restart: unless-stopped
+    command: ["mongod", "--auth"]
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD}
+    volumes:
+      - ./mongo:/data/db
+    networks:
+      - genieacs_net
+
+  genieacs:
+    image: drumsergio/genieacs:1.2.16.0
+    container_name: genieacs
+    restart: unless-stopped
+    depends_on:
+      - mongo
+    environment:
+      GENIEACS_MONGODB_CONNECTION_URL: mongodb://${MONGO_ROOT_USER}:${MONGO_ROOT_PASSWORD}@mongo:27017/genieacs?authSource=admin
+      GENIEACS_UI_JWT_SECRET: ${GENIEACS_UI_JWT_SECRET}
+      GENIEACS_EXT_DIR: /opt/genieacs/ext
+
+      GENIEACS_CWMP_ACCESS_LOG_FILE: /var/log/genieacs/genieacs-cwmp-access.log
+      GENIEACS_NBI_ACCESS_LOG_FILE: /var/log/genieacs/genieacs-nbi-access.log
+      GENIEACS_FS_ACCESS_LOG_FILE: /var/log/genieacs/genieacs-fs-access.log
+      GENIEACS_UI_ACCESS_LOG_FILE: /var/log/genieacs/genieacs-ui-access.log
+      GENIEACS_DEBUG_FILE: /var/log/genieacs/genieacs-debug.yaml
+
+      GENIEACS_CWMP_PORT: 7547
+      GENIEACS_NBI_PORT: 7557
+      GENIEACS_FS_PORT: 7567
+      GENIEACS_UI_PORT: 3000
+
+    volumes:
+      - ./ext:/opt/genieacs/ext
+      - ./logs:/var/log/genieacs
+    expose:
+      - "7547"
+      - "7557"
+      - "7567"
+      - "3000"
+    networks:
+      - genieacs_net
+
+  nginx:
+    image: nginx:stable
+    container_name: genieacs-nginx
+    restart: unless-stopped
+    depends_on:
+      - genieacs
+    ports:
+      - "7547:7547"   # MikroTik TR-069 clients
+      - "80:80"       # Web UI (HTTP only currently)
+      - "443:443"     # Reserved for HTTPS (not active yet)
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d
+      - ./nginx/certs:/etc/nginx/certs
+      - ./logs/nginx:/var/log/nginx
+    networks:
+      - genieacs_net
+
+networks:
+  genieacs_net:
+    driver: bridge

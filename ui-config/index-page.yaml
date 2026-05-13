@@ -1,0 +1,38 @@
+# GenieACS Devices index page configuration.
+#
+# Paste this into:
+#   GenieACS Admin UI -> Config -> Edit index page
+#
+# IMPORTANT — label syntax: GenieACS evaluates `label` as an expression,
+# so a literal string must be quoted twice: outer YAML quotes wrap the
+# expression, inner single quotes make it a string literal.
+#
+# RIGHT:   label: "'Identity'"
+# WRONG:   label: "Identity"      # GenieACS tries to look up "Identity" as a parameter and errors
+#
+# We had this exact failure before with `ui.device.columns`:
+#   "config value must be valid expression"
+# The Edit-index-page form is the supported path on GenieACS 1.2.16+.
+
+- label: "'Device ID'"
+  parameter: DeviceID.ID
+
+- label: "'Identity'"
+  parameter: Device.DeviceInfo.X_MIKROTIK_SystemIdentity
+
+- label: "'Model'"
+  parameter: Device.DeviceInfo.ModelName
+
+- label: "'Software'"
+  parameter: Device.DeviceInfo.SoftwareVersion
+
+- label: "'Last Inform'"
+  parameter: Events.Inform
+
+# Optional: add primary IP if you want it visible at-a-glance.
+# Uncomment after confirming the path on a representative router via
+# parameter discovery — the [1].[1] indices may not be the right
+# instance on every model.
+#
+# - label: "'Primary IP'"
+#   parameter: Device.IP.Interface.1.IPv4Address.1.IPAddress

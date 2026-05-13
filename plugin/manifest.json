@@ -1,0 +1,60 @@
+{
+  "_comment": "SCAFFOLD — based on UCRM-plugins manifest spec. Verify field names and version-range syntax against the live target before installing. The 'placement' / 'iframe' shape below is the pattern for showing a panel on the Service page; older UCRM/UISP V1.75 may want a different key. See plugin/README.md for what still needs to be confirmed.",
+
+  "information": {
+    "name": "bb-mikrotik",
+    "displayName": "Bradford Broadband — MikroTik",
+    "description": "Shows TR-069 / GenieACS status for the MikroTik router on this Service. Reads the mikrotik_serial custom attribute and queries the ACS for live state.",
+    "url": "https://acs.bradfordbroadband.com/",
+    "version": "0.1.0-scaffold",
+    "ucrmVersionCompliancy": {
+      "min": "3.0.0",
+      "max": null
+    },
+    "author": "Bradford Broadband"
+  },
+
+  "configuration": [
+    {
+      "key": "wrapper_base_url",
+      "label": "API wrapper base URL",
+      "description": "Base URL of the MikroTik API wrapper running on the ACS host, host:port only (NO /v1 suffix), e.g. https://acs.bradfordbroadband.com:8443",
+      "required": 1,
+      "type": "text"
+    },
+    {
+      "key": "wrapper_shared_secret",
+      "label": "API wrapper shared secret",
+      "description": "HMAC secret used to sign requests to the API wrapper. Get this from /opt/genieacs/wrapper-secret on the ACS host.",
+      "required": 1,
+      "type": "text"
+    },
+    {
+      "key": "genieacs_ui_base_url",
+      "label": "GenieACS UI base URL",
+      "description": "Used to build 'Open in GenieACS' links, e.g. https://acs.bradfordbroadband.com/",
+      "required": 1,
+      "type": "text"
+    },
+    {
+      "key": "custom_attribute_key",
+      "label": "Service custom attribute key for MikroTik serial",
+      "description": "Defaults to mikrotik_serial — only change if you've named the custom attribute differently in UISP.",
+      "required": 0,
+      "type": "text"
+    }
+  ],
+
+  "menu": [
+    {
+      "_comment": "Iframe widget on the Service detail page. This placement key is the one we need to confirm works on both UISP V1.75 and V2.4.155.",
+      "key": "service-mikrotik-panel",
+      "label": "MikroTik",
+      "type": "service",
+      "target": "iframe",
+      "parameters": [
+        "serviceId"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+service_id,client_id,service_label,mikrotik_serial,notes
+4172,,,HD7081ABCD,Primary residential — confirmed on site 2026-05-08
+4180,,,7A2C4F12E801,Replaced hAP ac in March; new serial
+,2031,Business Fiber 100/100,XY9023WXYZ,Confirmed by JS 2026-05-11
+,2031,Backup ADSL,QQ4488AABB,Backup link uses second router
+4201,,,EH0123IJ45,
